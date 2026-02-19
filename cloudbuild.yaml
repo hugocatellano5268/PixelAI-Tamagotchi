@@ -1,0 +1,135 @@
+# Unity Build Automation Configuration
+# This file configures automated builds for Unity Cloud Build
+# Documentation: https://docs.unity3d.com/Manual/UnityCloudBuild.html
+
+version: 1.0
+
+# Project Information
+project:
+  name: PixelAI_Tamagotchi
+  version: 1.0.0
+  bundleVersionCode: 1
+
+# Build Targets
+targets:
+  # Android APK Target
+  - name: Android-APK
+    platform: android
+    enabled: true
+    
+    # Build Settings
+    build:
+      method: BuildCommand.BuildAndroid
+      outputName: PixelAI_Tamagotchi
+      outputExtension: apk
+      
+    # Android Specific Settings
+    android:
+      targetSdkVersion: 33
+      minimumSdkVersion: 22
+      targetArchitectures: 
+        - ARMv7
+        - ARM64
+      buildSystem: Gradle
+      exportProject: false
+      buildAppBundle: false
+      
+    # Signing (optional - for release builds)
+    # signing:
+    #   enabled: false
+    #   keystorePath: 
+    #   keystorePassword: 
+    #   keyalias: 
+    #   keyaliasPassword: 
+    
+    # Advanced Settings
+    advanced:
+      scriptingBackend: IL2CPP
+      apiCompatibilityLevel: .NET_Standard_2.0
+      stripEngineCode: true
+      managedStrippingLevel: Medium
+
+  # Android AAB Target (for Google Play Store)
+  - name: Android-AAB
+    platform: android
+    enabled: false  # Enable when ready for Play Store
+    
+    build:
+      method: BuildCommand.BuildAndroidAAB
+      outputName: PixelAI_Tamagotchi
+      outputExtension: aab
+      
+    android:
+      targetSdkVersion: 33
+      minimumSdkVersion: 22
+      targetArchitectures:
+        - ARMv7
+        - ARM64
+      buildSystem: Gradle
+      exportProject: false
+      buildAppBundle: true
+      
+    advanced:
+      scriptingBackend: IL2CPP
+      apiCompatibilityLevel: .NET_Standard_2.0
+      stripEngineCode: true
+      managedStrippingLevel: Medium
+
+# Build Triggers
+triggers:
+  # Auto-build on push to main branch
+  - name: Auto-Build-Main
+    enabled: true
+    event: push
+    branches:
+      include:
+        - main
+        - master
+    targets:
+      - Android-APK
+      
+  # Manual trigger for releases
+  - name: Release-Build
+    enabled: true
+    event: manual
+    targets:
+      - Android-APK
+      - Android-AAB
+
+# Notifications
+notifications:
+  email:
+    enabled: true
+    recipients:
+      - ${BUILD_USER_EMAIL}
+    events:
+      - build_success
+      - build_failure
+      - build_canceled
+      
+  webhook:
+    enabled: false
+    url: 
+    events:
+      - build_success
+      - build_failure
+
+# Environment Variables
+environment:
+  UNITY_VERSION: 2022.3.20f1
+  BUILD_OPTIONS: None
+  
+# Cache Settings
+cache:
+  enabled: true
+  paths:
+    - Library/
+    - Temp/
+
+# Artifacts
+artifacts:
+  enabled: true
+  retentionDays: 30
+  paths:
+    - build/Android/*.apk
+    - build/Android/*.aab
